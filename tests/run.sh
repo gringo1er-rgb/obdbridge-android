@@ -59,3 +59,7 @@ python3 "$HERE/../hermes/test-obd-ingest.py" | tail -3 || rc=1
 echo
 [ $rc -eq 0 ] && echo "SUITE COMPLÈTE VERTE" || echo "SUITE EN ÉCHEC"
 exit $rc
+
+# Optionnel : --live http://hote:8644/webhooks/obd <secret-de-route>
+# rejoue le bout-en-bout contre un vrai serveur webhook Hermes (202 = course
+# d'agent mise en file, 200 {"status":"ignored"} = script silencieux, zéro jeton).
