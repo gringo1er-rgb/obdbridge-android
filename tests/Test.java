@@ -16,6 +16,12 @@ public class Test {
         if (!ok) fails++;
     }
 
+    static Collector.Target cible(String url, String token) {
+        Collector.Target t = new Collector.Target();
+        t.url = url; t.auth = Collector.AUTH_TOKEN; t.token = token;
+        return t;
+    }
+
     public static void main(String[] a) throws Exception {
         String url = a[0], token = a[1];
 
@@ -82,15 +88,16 @@ public class Test {
         body.put("transport", "CLASSIC"); body.put("state", "ready");
         body.put("items", items); body.put("dtcs", Arrays.asList("P0420"));
 
-        Collector.Result r = Collector.post(url, token, body);
+        Collector.Target t = cible(url, token);
+        Collector.Result r = Collector.post(t, body);
         System.out.println("  bon jeton  → " + r.ok + " HTTP " + r.code + " · " + r.detail);
         eq("POST autorisé", r.ok, true);
 
-        Collector.Result bad = Collector.post(url, "mauvais-jeton", body);
+        Collector.Result bad = Collector.post(cible(url, "mauvais-jeton"), body);
         System.out.println("  mauvais jeton → " + bad.ok + " HTTP " + bad.code + " · " + bad.detail);
         eq("POST refusé", bad.code, 403);
 
-        Collector.Result dead = Collector.post("http://127.0.0.1:1/ingest", token, body);
+        Collector.Result dead = Collector.post(cible("http://127.0.0.1:1/ingest", token), body);
         System.out.println("  mort       → " + dead.ok + " HTTP " + dead.code + " · " + dead.detail);
         eq("erreur réseau tracée", dead.ok, false);
 

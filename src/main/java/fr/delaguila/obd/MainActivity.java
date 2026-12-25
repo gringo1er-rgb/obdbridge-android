@@ -196,18 +196,52 @@ public class MainActivity extends AppCompatActivity implements Bus.Listener {
         return super.onOptionsItemSelected(item);
     }
 
+    private static final String[] AUTH_LABELS = {
+            "Aucune", "Basique (identifiant + mot de passe)",
+            "Signature Hermes (HMAC)", "Jeton X-OBD-Token" };
+    private static final String[] AUTH_VALUES = {
+            Collector.AUTH_NONE, Collector.AUTH_BASIC, Collector.AUTH_HMAC, Collector.AUTH_TOKEN };
+
     private void showSettings() {
         View v = getLayoutInflater().inflate(R.layout.dialog_settings, null);
         CheckBox cb = v.findViewById(R.id.cb_upload);
         EditText url = v.findViewById(R.id.in_url);
+        EditText user = v.findViewById(R.id.in_user);
+        EditText pass = v.findViewById(R.id.in_pass);
+        EditText secret = v.findViewById(R.id.in_secret);
         EditText token = v.findViewById(R.id.in_token);
+        EditText tok = token;
         SeekBar sb = v.findViewById(R.id.sb_interval);
         TextView lbl = v.findViewById(R.id.lbl_interval);
+        android.widget.Spinner spAuth = v.findViewById(R.id.sp_auth);
+        android.widget.LinearLayout boxBasic = v.findViewById(R.id.box_basic);
 
-        url.setText(prefs.getString("url", BuildConfig.COLLECTOR_URL));
-        token.setText(prefs.getString("token", BuildConfig.COLLECTOR_TOKEN));
-        cb.setChecked(prefs.getBoolean("upload", !BuildConfig.COLLECTOR_URL.isEmpty()));
-        int iv = prefs.getInt("interval", 10);
+        url.setText(prefs.getString(Prefs.K_URL, ""));
+        user.setText(prefs.getString(Prefs.K_USER, ""));
+        pass.setText(prefs.getString(Prefs.K_PASS, ""));
+        secret.setText(prefs.getString(Prefs.K_SECRET, ""));
+        tok.setText(prefs.getString(Prefs.K_TOKEN, ""));
+        String auth = prefs.getString(Prefs.K_AUTH, Collector.AUTH_NONE);
+        int idx = 0;
+        for (int k = 0; k < AUTH_VALUES.length; k++) if (AUTH_VALUES[k].equals(auth)) idx = k;
+        spAuth.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                AUTH_LABELS));
+        spAuth.setSelection(idx);
+        boxBasic.setVisibility(idx == 1 ? View.VISIBLE : View.GONE);
+        secret.setVisibility(idx == 2 ? View.VISIBLE : View.GONE);
+        tok.setVisibility(idx == 3 ? View.VISIBLE : View.GONE);
+        spAuth.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> a, View view,
+                                                 int position, long id) {
+                boxBasic.setVisibility(position == 1 ? View.VISIBLE : View.GONE);
+                secret.setVisibility(position == 2 ? View.VISIBLE : View.GONE);
+                tok.setVisibility(position == 3 ? View.VISIBLE : View.GONE);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> a) {}
+        });
+
+        cb.setChecked(prefs.getBoolean(Prefs.K_UPLOAD, false));
+        int iv = Prefs.interval(prefs);
         sb.setProgress(Math.max(2, Math.min(120, iv)));
         lbl.setText(iv + " s");
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -219,9 +253,14 @@ public class MainActivity extends AppCompatActivity implements Bus.Listener {
         android.widget.Button testBtn = v.findViewById(R.id.btn_test);
         TextView testRes = v.findViewById(R.id.test_result);
         testBtn.setOnClickListener(bv -> {
-            String u = url.getText().toString().trim();
-            String tk = token.getText().toString().trim();
-            if (u.isEmpty()) { testRes.setText("Renseigne d'abord l'URL du collecteur."); return; }
+            Collector.Target t = new Collector.Target();
+            t.url = url.getText().toString().trim();
+            t.auth = AUTH_VALUES[Math.max(0, Math.min(AUTH_VALUES.length - 1, spAuth.getSelectedItemPosition()))];
+            t.user = user.getText().toString().trim();
+            t.pass = pass.getText().toString();
+            t.secret = secret.getText().toString().trim();
+            t.token = tok.getText().toString().trim();
+            if (!t.usable()) { testRes.setText("Renseigne d'abord l'URL du collecteur."); return; }
             testRes.setText("Envoi en cours…");
             new Thread(() -> {
                 String msg;
@@ -229,6 +268,7 @@ public class MainActivity extends AppCompatActivity implements Bus.Listener {
                     JSONObject o = new JSONObject();
                     o.put("device", Build.MODEL + " (test)");
                     o.put("app", "OBD-Bridge");
+                    o.put("version", BuildConfig.VERSION_NAME);
                     o.put("ts", System.currentTimeMillis() / 1000L);
                     o.put("state", "test");
                     o.put("transport", "TEST");
@@ -236,26 +276,32 @@ public class MainActivity extends AppCompatActivity implements Bus.Listener {
                     items.put("speed", 50); items.put("rpm", 2000);
                     items.put("coolant", 85); items.put("voltage", 12.6);
                     o.put("items", items);
-                    o.put("dtcs", new org.json.JSONArray());
-                    Collector.Result r = Collector.post(u, tk, o);
-                    msg = (r.ok ? "✓ Reçu par le collecteur — HTTP " : "✗ Refusé — HTTP ") + r.code + " · " + r.detail;
+                    o.put("dtcs", new JSONArray());
+                    Collector.Result r = Collector.post(t, o);
+                    msg = (r.ok ? "✓ Accepté — HTTP " : "✗ Refusé — HTTP ") + r.code + " · " + r.detail;
                 } catch (Exception e) {
                     msg = "✗ " + e.getClass().getSimpleName() + " · " + e.getMessage();
                 }
                 final String out = msg;
-                runOnUiThread(() -> { testRes.setText(out); testBtn.setEnabled(true); });
+                runOnUiThread(() -> testRes.setText(out));
             }).start();
         });
 
         new AlertDialog.Builder(this).setView(v)
                 .setPositiveButton("Enregistrer", (d, w) -> {
                     prefs.edit()
-                            .putBoolean("upload", cb.isChecked())
-                            .putString("url", url.getText().toString().trim())
-                            .putString("token", token.getText().toString().trim())
-                            .putInt("interval", Math.max(2, sb.getProgress()))
+                            .putBoolean(Prefs.K_UPLOAD, cb.isChecked())
+                            .putString(Prefs.K_URL, url.getText().toString().trim())
+                            .putString(Prefs.K_AUTH,
+                                    AUTH_VALUES[Math.max(0, Math.min(AUTH_VALUES.length - 1,
+                                            spAuth.getSelectedItemPosition()))])
+                            .putString(Prefs.K_USER, user.getText().toString().trim())
+                            .putString(Prefs.K_PASS, pass.getText().toString())
+                            .putString(Prefs.K_SECRET, secret.getText().toString().trim())
+                            .putString(Prefs.K_TOKEN, tok.getText().toString().trim())
+                            .putInt(Prefs.K_INTERVAL, Math.max(2, sb.getProgress()))
                             .apply();
-                    Bus.logLine("Réglages d'envoi enregistrés (" + (cb.isChecked() ? "activé" : "désactivé") + ")");
+                    Bus.logLine("Réglages enregistrés — " + Prefs.describe(prefs));
                     onUpdate();
                 })
                 .setNegativeButton("Fermer", null)
@@ -295,9 +341,7 @@ public class MainActivity extends AppCompatActivity implements Bus.Listener {
         dtcList.setTextColor(ContextCompat.getColor(this,
                 (Bus.milOn || !Bus.dtcs.isEmpty()) ? R.color.err : R.color.txt_dim));
 
-        boolean up = prefs.getBoolean("upload", !BuildConfig.COLLECTOR_URL.isEmpty());
-        uploadState.setText("Envoi serveur : " + (up ? "activé, toutes les " + prefs.getInt("interval", 10) + " s" : "désactivé")
-                + " · dernier : " + Bus.lastPost);
+        uploadState.setText("Envoi serveur : " + Prefs.describe(prefs) + " · dernier : " + Bus.lastPost);
 
         // les 14 dernieres lignes seulement, sans défilement automatique :
         // un saut en bas de page toutes les 10 s rendrait l'écran illisible

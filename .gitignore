@@ -3,3 +3,5 @@ build/
 local.properties
 *.jks
 *.keystore
+tests/out/
+__pycache__/

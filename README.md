@@ -34,6 +34,46 @@ Signature : `CN=OBD Bridge` (clé `/root/.hermes/obd-signing/obd.jks`, alias `ob
    jeton sont préremplis. Toucher **Tester l'envoi** pour valider le trajet
    aller-retour, puis **Enregistrer**.
 
+## Brancher sur une installation Hermes
+
+Aucun serveur à écrire : Hermes sait déjà recevoir des webhooks. Sur **n'importe
+quelle** installation :
+
+```bash
+bash hermes/subscribe.sh          # installe le script de route + crée l'abonnement
+```
+
+Puis dans l'app, menu ⋮ → *Envoi serveur* :
+
+| Champ | Valeur |
+|---|---|
+| URL | `http://<hote>:8644/webhooks/obd` |
+| Authentification | **Signature Hermes (HMAC)** |
+| Secret | celui affiché par `hermes webhook list` |
+
+Si la plateforme webhook est éteinte, le script affiche les trois commandes
+`hermes config set` à passer et s'arrête sans rien casser.
+
+**Ce que fait `hermes/obd-ingest.py`** : il archive chaque relevé dans
+`$HERMES_HOME/obd/readings-AAAA-MM-JJ.jsonl`, et n'éveille l'agent **que** sur un
+changement notable — voyant MIL allumé, nouveau code défaut, eau ≥ 115 °C,
+batterie ≤ 11,5 V, premier relevé. Le reste du temps il renvoie `[SILENT]`, la
+livraison est ignorée et **aucun jeton LLM n'est dépensé**. La même alerte ne se
+répète pas avant 6 h. C'est ce qui rend supportable un flux d'un relevé toutes
+les 10 secondes.
+
+## Modes d'authentification de l'app
+
+| Mode | En-tête émis | Usage |
+|---|---|---|
+| Aucune | — | collecteur ouvert, réseau local de confiance |
+| **Basique** | `Authorization: Basic *** de passe)` | endpoint derrière un reverse proxy, un `auth_basic` nginx, un hébergement mutualisé |
+| **Signature Hermes (HMAC)** | `X-Webhook-Signature-V2` + `X-Webhook-Timestamp` | route webhook native de Hermes ; HMAC-SHA256 hex de `<timestamp>.<corps>`, horodatage accepté à ±300 s |
+| Jeton | `X-OBD-Token` | collecteur PHP fourni dans `collector/` |
+
+Rien n'est pré-câblé dans l'APK : URL, identifiant, mot de passe et secret se
+renseignent dans l'app et restent dans ses préférences privées.
+
 ## Collecteur
 
 `https://outils.del-aguila.eu/obd/ingest.php` — sources dans `collector/`,
@@ -82,13 +122,23 @@ bouchon `org.json`) vérifie le décodage des PID, le masque `0100`, les codes
 défaut et l'aller-retour HTTP réel avec jeton bon/mauvais/hôte mort.
 
 ```bash
-cd tests && javac -d out org/json/*.java Test.java \
-  /root/projects/obdbridge/src/main/java/fr/delaguila/obd/{Pid,Dtc,Collector}.java
-java -cp out Test https://outils.del-aguila.eu/obd/ingest.php "$(cat ~/.hermes/obd-signing/collector-token)"
+bash tests/run.sh          # suites 1 à 3, auto-suffisantes
+TEST_URL=https://…/ingest.php TEST_TOKEN=… bash tests/run.sh   # + trajet HTTP réel
 ```
+
+`tests/run.sh` compile les classes Android réelles contre `android.jar` avec un
+bouchon `org.json`, puis joue : décodage OBD2 et écho ELM327, authentifications
+contre `tests/fake-collector.py` (qui réimplémente indépendamment le schéma
+Hermes V2), et le script de route. `tests/ui-settings.py` pilote l'app sur un
+émulateur et vérifie le dialogue de réglages de bout en bout.
 
 ## Historique
 
+- **1.6** — **générique**. Authentification par **identifiant + mot de passe**
+  (HTTP Basic), par **signature HMAC native Hermes**, par jeton, ou aucune.
+  Script de route `hermes/obd-ingest.py` et installateur `hermes/subscribe.sh` :
+  n'importe quelle installation de Hermes devient un destinataire, sans écrire de
+  serveur. Suppression des valeurs pré-câblées à la compilation.
 - **1.5** — **mode démo** (`adb shell am start -n fr.delaguila.obd/.MainActivity --ez demo true`) :
   jeu de valeurs réalistes sans véhicule, pour vérifier l'affichage, le widget et
   le trajet d'envoi quand aucune voiture n'est branchée. Écran refondu en un seul

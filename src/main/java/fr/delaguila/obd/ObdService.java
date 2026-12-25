@@ -363,38 +363,33 @@ public class ObdService extends Service {
     private void runUpload() {
         while (alive) {
             try {
-                int interval = prefs.getInt("interval", 10);
-                if (wantFlush) wantFlush = false; else sleep(interval * 1000L);
+                if (wantFlush) wantFlush = false; else sleep(Prefs.interval(prefs) * 1000L);
                 if (!alive) return;
-                if (!prefs.getBoolean("upload", true)) continue;
-                String url = prefs.getString("url", BuildConfig.COLLECTOR_URL);
-                if (url.isEmpty() || snapshot.isEmpty()) continue;
+                if (!Prefs.uploadEnabled(prefs)) continue;
 
+                Collector.Target t = Prefs.target(prefs);
                 JSONObject body = new JSONObject();
                 body.put("device", android.os.Build.MODEL);
                 body.put("app", "OBD-Bridge");
+                body.put("version", BuildConfig.VERSION_NAME);
                 body.put("ts", System.currentTimeMillis() / 1000L);
                 body.put("transport", Bus.transport);
                 body.put("obd", Bus.deviceName);
                 body.put("state", Bus.state);
                 body.put("items", new JSONObject(new HashMap<>(snapshot)));
                 JSONObject u = new JSONObject();
-                u.put("speed", "km/h"); u.put("rpm", "tr/min"); u.put("coolant", "°C");
-                u.put("voltage", "V"); u.put("fuel_level", "%"); u.put("intake_temp", "°C");
+                for (String k : Bus.units.keySet()) u.put(k, Bus.units.get(k));
                 body.put("units", u);
                 org.json.JSONArray ja = new org.json.JSONArray();
                 for (String c : Bus.dtcs) ja.put(c);
                 body.put("dtcs", ja);
-                if (!Bus.rawTests.isEmpty()) body.put("tests", Bus.rawTests);
-                if (!Bus.diagStamp.isEmpty()) body.put("diag", Bus.diagStamp);
-                if (!Bus.rawDiag.isEmpty()) body.put("diag_raw", Bus.rawDiag);
-                body.put("version", BuildConfig.VERSION_NAME);
                 body.put("mil_on", Bus.milOn);
                 body.put("mil_count", Bus.milCount);
                 if (!Bus.freezeDtc.isEmpty()) body.put("freeze_dtc", Bus.freezeDtc);
-                if (!Bus.unsupportedModes.isEmpty()) body.put("modes_absents", Bus.unsupportedModes);
+                if (!Bus.diagStamp.isEmpty()) body.put("diag", Bus.diagStamp);
+                if (!Bus.rawDiag.isEmpty()) body.put("diag_raw", Bus.rawDiag);
 
-                Collector.Result res = Collector.post(url, prefs.getString("token", BuildConfig.COLLECTOR_TOKEN), body);
+                Collector.Result res = Collector.post(t, body);
                 Bus.lastPost = (res.ok ? "OK " : "HTTP ") + res.code + " · " + res.detail;
                 Bus.logLine("Envoi " + (res.ok ? "accepté" : "REFUSÉ") + " → " + Bus.lastPost);
                 Bus.fire();

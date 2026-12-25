@@ -6,16 +6,8 @@ android {
         applicationId 'fr.delaguila.obd'
         minSdk 26
         targetSdk 36
-        versionCode 6
-        versionName '1.5'
-
-        def confDir = '/root/.hermes/obd-signing'
-        def tokFile = new File(confDir, 'collector-token')
-        def urlFile = new File(confDir, 'collector-url')
-        buildConfigField 'String', 'COLLECTOR_URL',
-                urlFile.exists() ? '"' + urlFile.text.trim() + '"' : '""'
-        buildConfigField 'String', 'COLLECTOR_TOKEN',
-                tokFile.exists() ? '"' + tokFile.text.trim() + '"' : '""'
+        versionCode 7
+        versionName '1.6'
     }
     buildFeatures { buildConfig true }
     compileOptions {
