@@ -115,27 +115,31 @@ export ANDROID_HOME=/opt/android-sdk
 `build.gradle` lit la clé et le jeton dans `/root/.hermes/obd-signing/` :
 ils ne sont ni dans les sources ni dans le dépôt.
 
-## Bac à sable local
+## Bac à sable
 
-`hermes/sandbox.sh` monte un conteneur PHP qui rejoue **le collecteur de
-production à l'identique**, dans la même arborescence de dossiers, sur
-`127.0.0.1:8742`. Les fichiers `ingest.php` et `latest.php` testés là sont byte
-pour byte ceux qui tournent en production — c'est tout l'intérêt.
+Aucun test n'écrit sur la production. Deux dispositifs, dans cet ordre de
+préférence, et `tests/run.sh` choisit seul celui qui répond :
 
-```bash
-bash hermes/sandbox.sh      # démarre (ou remplace) le bac à sable
+**1. VM aaPanel — `hermes/sandbox-aapanel.sh`** (recommandé). Vraie pile
+Apache + PHP-FPM 8.5, pas un serveur de développement. Arborescence identique à
+l'hébergement Infomaniak, car `ingest.php` calcule son dossier de données en
+remontant de trois niveaux depuis sa racine :
+
+```
+/www/wwwroot/obd-sandbox/
+    obd-data/                          ← hors docroot, jamais servi (vérifié 404)
+    sites/outils.del-aguila.eu/obd/    ← docroot : ingest.php, latest.php
 ```
 
-```
-POST http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/ingest.php
-GET  http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/latest.php?token=…
-```
+→ `http://192.168.1.202:8742/ingest.php`. La règle ufw n'autorise `8742` que
+depuis le réseau local `192.168.1.0/24`, et la VM n'a pas d'adresse publique :
+rien n'est joignable depuis Internet.
 
-Le port n'est publié que sur la boucle locale, et le jeton du sable est tiré au
-hasard, distinct de celui de la production. `tests/run.sh` le détecte
-automatiquement et y fait jouer le trajet HTTP : **aucun test n'écrit plus jamais
-sur la production**. Sans lui, la suite passe quand même, elle saute juste cette
-étape en le disant.
+**2. Conteneur local — `hermes/sandbox.sh`** (secours hors ligne). `php:8.4-cli`
+en `php -S` sur `127.0.0.1:8742`, même arborescence. Utile si la VM aaPanel est
+éteinte.
+
+Dans les deux cas le jeton est tiré au hasard et propre au sable.
 
 ## Tests
 

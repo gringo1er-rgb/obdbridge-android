@@ -31,15 +31,29 @@ rc=0
 echo "═══ 1. décodage OBD2, écho ELM327, modes 07/0A ═══"
 java -cp "$OUT:$AJ" TestEcho | tail -3 || rc=1
 
-# Le trajet HTTP joue par défaut contre le bac à sable local (hermes/sandbox.sh),
-# jamais contre la production. TEST_URL/TEST_TOKEN forcent une autre cible.
-SB_URL="http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/ingest.php"
-SB_TOKEN_FILE="/root/sandbox/obd/web/obd-data/.token"
-if [ -z "${TEST_URL:-}" ] && [ -f "$SB_TOKEN_FILE" ] \
-   && curl -s -o /dev/null --max-time 3 -X POST "$SB_URL" -d '{}'; then
-  TEST_URL="$SB_URL"; TEST_TOKEN="$(cat "$SB_TOKEN_FILE")"
+# Le trajet HTTP joue contre un bac à sable, JAMAIS contre la production.
+# Premier choix : la VM aaPanel (Apache + PHP-FPM 8.5 réels). Secours : le
+# conteneur php -S local. Les deux exposent les mêmes fichiers PHP que la prod.
+choisir_sable() {
+  local u t
+  u="http://192.168.1.202:8742/ingest.php"
+  if [ -f /root/sandbox/aapanel-token ] && \
+     curl -s -o /dev/null --max-time 4 -X POST "$u" -d '{}'; then
+    TEST_URL="$u"; TEST_TOKEN="$(cat /root/sandbox/aapanel-token)"; SABLE="VM aaPanel"
+    return 0
+  fi
+  u="http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/ingest.php"
+  if [ -f /root/sandbox/obd/web/obd-data/.token ] && \
+     curl -s -o /dev/null --max-time 4 -X POST "$u" -d '{}'; then
+    TEST_URL="$u"; TEST_TOKEN="$(cat /root/sandbox/obd/web/obd-data/.token)"; SABLE="conteneur local"
+    return 0
+  fi
+  SABLE=""; return 1
+}
+
+if choisir_sable; then
   echo
-  echo "═══ 1b. trajet HTTP contre le bac à sable local ═══"
+  echo "═══ 1b. trajet HTTP contre le bac à sable ($SABLE) ═══"
   java -cp "$OUT:$AJ" Test "$TEST_URL" "$TEST_TOKEN" | tail -4 || rc=1
 elif [ -n "${TEST_URL:-}" ] && [ -n "${TEST_TOKEN:-}" ]; then
   echo
@@ -48,7 +62,7 @@ elif [ -n "${TEST_URL:-}" ] && [ -n "${TEST_TOKEN:-}" ]; then
 else
   echo
   echo "═══ 1b. trajet HTTP ignoré ═══"
-  echo "  bac à sable non démarré : bash hermes/sandbox.sh"
+  echo "  aucun bac à sable joignable : bash hermes/sandbox-aapanel.sh (ou hermes/sandbox.sh)"
 fi
 
 echo
