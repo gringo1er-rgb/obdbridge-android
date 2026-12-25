@@ -115,6 +115,28 @@ export ANDROID_HOME=/opt/android-sdk
 `build.gradle` lit la clé et le jeton dans `/root/.hermes/obd-signing/` :
 ils ne sont ni dans les sources ni dans le dépôt.
 
+## Bac à sable local
+
+`hermes/sandbox.sh` monte un conteneur PHP qui rejoue **le collecteur de
+production à l'identique**, dans la même arborescence de dossiers, sur
+`127.0.0.1:8742`. Les fichiers `ingest.php` et `latest.php` testés là sont byte
+pour byte ceux qui tournent en production — c'est tout l'intérêt.
+
+```bash
+bash hermes/sandbox.sh      # démarre (ou remplace) le bac à sable
+```
+
+```
+POST http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/ingest.php
+GET  http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/latest.php?token=…
+```
+
+Le port n'est publié que sur la boucle locale, et le jeton du sable est tiré au
+hasard, distinct de celui de la production. `tests/run.sh` le détecte
+automatiquement et y fait jouer le trajet HTTP : **aucun test n'écrit plus jamais
+sur la production**. Sans lui, la suite passe quand même, elle saute juste cette
+étape en le disant.
+
 ## Tests
 
 `tests/Test.java` (JVM hôte, `Collector`/`Pid`/`Dtc` compilés tels quels contre un

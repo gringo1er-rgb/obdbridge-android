@@ -31,10 +31,24 @@ rc=0
 echo "═══ 1. décodage OBD2, écho ELM327, modes 07/0A ═══"
 java -cp "$OUT:$AJ" TestEcho | tail -3 || rc=1
 
-if [ -n "${TEST_URL:-}" ] && [ -n "${TEST_TOKEN:-}" ]; then
+# Le trajet HTTP joue par défaut contre le bac à sable local (hermes/sandbox.sh),
+# jamais contre la production. TEST_URL/TEST_TOKEN forcent une autre cible.
+SB_URL="http://127.0.0.1:8742/sites/outils.del-aguila.eu/obd/ingest.php"
+SB_TOKEN_FILE="/root/sandbox/obd/web/obd-data/.token"
+if [ -z "${TEST_URL:-}" ] && [ -f "$SB_TOKEN_FILE" ] \
+   && curl -s -o /dev/null --max-time 3 -X POST "$SB_URL" -d '{}'; then
+  TEST_URL="$SB_URL"; TEST_TOKEN="$(cat "$SB_TOKEN_FILE")"
   echo
-  echo "═══ 1b. trajet HTTP réel ═══"
+  echo "═══ 1b. trajet HTTP contre le bac à sable local ═══"
+  java -cp "$OUT:$AJ" Test "$TEST_URL" "$TEST_TOKEN" | tail -4 || rc=1
+elif [ -n "${TEST_URL:-}" ] && [ -n "${TEST_TOKEN:-}" ]; then
+  echo
+  echo "═══ 1b. trajet HTTP (cible fournie manuellement) ═══"
   java -cp "$OUT:$AJ" Test "$TEST_URL" "$TEST_TOKEN" | tail -3 || rc=1
+else
+  echo
+  echo "═══ 1b. trajet HTTP ignoré ═══"
+  echo "  bac à sable non démarré : bash hermes/sandbox.sh"
 fi
 
 echo
