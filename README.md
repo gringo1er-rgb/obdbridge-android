@@ -214,6 +214,18 @@ Hermes V2), et le script de route. `tests/ui-settings.py` pilote l'app sur un
 - L'ELM327 ne supporte pas tous les PID d'un diesel moderne ; la liste affichée
   dépend de ce que le calculateur déclare dans `0100`.
 
+## Où vit l'historique
+
+**Chez toi, pas chez l'hébergeur.** `obd-relay-pull.py` archive chaque relevé
+dans `$HERMES_HOME/obd/archive/readings-AAAA-MM-JJ.jsonl`, calé sur l'heure de
+réception du relais (jamais l'horloge du téléphone : un décalage éparpillerait
+l'archive sur plusieurs jours). En conséquence `ingest.php` ne garde plus que
+**48 h** sur l'hébergement public — assez pour rejouer une panne du pull, pas
+assez pour devenir la mémoire du système. Le relais reste un tuyau.
+
+L'import est idempotent (empreinte `ts|device|items` persistée dans
+`relay-offset.json`, bornée à 400 entrées) : le relancer ne duplique rien.
+
 ## Trajet public (voiture sur réseau mobile)
 
 La machine d'Hermes est derrière une Livebox, sans port entrant. `hermes/obd-relay-pull.py`

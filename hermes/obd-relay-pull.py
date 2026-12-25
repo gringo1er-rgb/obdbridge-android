@@ -22,10 +22,15 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
+import datetime
 
 HOME = os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
 STATE = os.path.join(HOME, "obd", "relay-offset.json")
+# l'archive durable vit ICI, pas chez l'hébergeur du relais : le relais public
+# n'est qu'un tuyau, on en réduit la rétention d'autant
+ARCHIVE = os.path.join(HOME, "obd", "archive")
 
 # --- configuration : tout est surchargeable par l'environnement ---------------
 RELAY_HOST = os.environ.get("OBD_RELAY_HOST", "infomaniak-ro8l0m")
@@ -101,8 +106,24 @@ def main():
         # n'arrive, et donc sans surcoût
         return 0
 
-    # on ne réinjecte que le plus récent : c'est l'état courant qui intéresse
-    # le récepteur, et la route débouncerait de toute façon le reste
+    # tous les nouveaux sont archivés localement, dans l'ordre chronologique :
+    # c'est le seul endroit où l'historique complet doit survivre
+    try:
+        os.makedirs(ARCHIVE, exist_ok=True)
+        for p in sorted(nouveaux, key=lambda x: x.get("server_ts") or x.get("ts", 0)):
+            # l'heure de réception fait foi, jamais l'horloge du téléphone :
+            # un décalage d'horloge éparpillerait l'archive sur plusieurs jours
+            recu = p.get("server_ts") or p.get("ts") or time.time()
+            jour = datetime.datetime.fromtimestamp(recu).strftime("%Y-%m-%d")
+            with open(os.path.join(ARCHIVE, "readings-%s.jsonl" % jour), "a",
+                      encoding="utf-8") as f:
+                f.write(json.dumps(p, ensure_ascii=False) + "\n")
+    except Exception as e:
+        print("archive locale en échec : %s" % e)
+        return 1
+
+    # on ne réinjecte que le plus récent dans le webhook : c'est l'état courant
+    # qui intéresse le récepteur, et la route débouncerait de toute façon le reste
     payload = max(nouveaux, key=lambda p: p.get("ts", 0))
     code, detail = poster(secret, payload)
     if code in (200, 202):

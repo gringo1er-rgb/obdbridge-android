@@ -64,9 +64,13 @@ if (file_put_contents($file, json_encode($data, JSON_UNESCAPED_UNICODE) . "\n", 
 file_put_contents($dir . '/last.json',
     json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 
-// rotation : on garde 45 jours
+// Rotation courte, volontairement : ce relais est un tuyau public, pas la
+// mémoire du système. L'archive durable se construit côté Hermes
+// (hermes/obd-relay-pull.py -> $HERMES_HOME/obd/archive/). On ne garde ici
+// que de quoi rejouer 48 h si le pull est resté en panne.
+$retenir = 48 * 3600;
 foreach (glob($dir . '/obd-*.jsonl') ?: [] as $old) {
-    if (filemtime($old) < time() - 45 * 86400) @unlink($old);
+    if (filemtime($old) < time() - $retenir) @unlink($old);
 }
 
 $n = is_file($file) ? substr_count((string) file_get_contents($file), "\n") : 0;
