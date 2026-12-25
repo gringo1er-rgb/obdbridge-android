@@ -134,6 +134,12 @@ Hermes V2), et le script de route. `tests/ui-settings.py` pilote l'app sur un
 
 ## Historique
 
+- **1.7** — la Toolbar était posée DANS la zone défilante : sur un téléphone réel
+  elle passait sous la barre d'état et disparaissait au moindre défilement,
+  rendant le menu ⋮ et donc les réglages inatteignables. Elle est désormais
+  épinglée hors du `ScrollView`, la racine consomme l'inset
+  (`fitsSystemWindows`), et un bouton **Réglages d'envoi** visible en tête de
+  page donne accès aux réglages sans dépendre du menu.
 - **1.6** — **générique**. Authentification par **identifiant + mot de passe**
   (HTTP Basic), par **signature HMAC native Hermes**, par jeton, ou aucune.
   Script de route `hermes/obd-ingest.py` et installateur `hermes/subscribe.sh` :

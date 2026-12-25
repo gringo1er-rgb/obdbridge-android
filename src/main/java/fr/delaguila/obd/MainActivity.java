@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity implements Bus.Listener {
                 send(new Intent(ObdService.ACTION_DISCONNECT)));
         findViewById(R.id.btn_dtc).setOnClickListener(v -> send(new Intent(ObdService.ACTION_DTC)));
         findViewById(R.id.btn_diag).setOnClickListener(v -> send(new Intent(ObdService.ACTION_DIAG)));
+        findViewById(R.id.btn_settings).setOnClickListener(v -> showSettings());
         findViewById(R.id.btn_clear).setOnClickListener(v -> confirmClear());
 
         // une valeur périmée ou -1 (aucune sélection au moment de l'enregistrement)
