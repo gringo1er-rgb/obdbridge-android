@@ -70,17 +70,19 @@ if [ -z "$DELIVER" ]; then
 fi
 echo "livraison des alertes vers : $DELIVER ($CHAT)"
 
+# --deliver-only : le script de route a déjà calculé {alert} et {summary}.
+# Faire raisonner un agent dessus coûterait une course pour répéter ce que le
+# script sait déjà formuler, et sur ce build la réponse d'une course d'agent
+# repart vers l'appelant HTTP au lieu de la cible XMPP (vérifié sur le vif).
 hermes webhook subscribe "$ROUTE" \
   --script obd-ingest.py \
-  --prompt "Relevé OBD notable — {alert}
+  --deliver-only \
+  --prompt "🚗 OBD — {alert}
 
-{summary}
-
-Dis, pour ce véhicule, ce qui est réparable immédiatement et ce qui se surveille.
-Ne conclus pas à une panne mécanique sur un seul code de circuit électrique." \
+{summary}" \
   --deliver "$DELIVER" \
   --deliver-chat-id "$CHAT" \
-  --description "Relevés télémétriques et codes défaut poussés par l'app OBD Bridge"
+  --description "Alertes véhicule poussées par l'app OBD Bridge"
 
 PORT="$(grep -A6 '^\s*webhook:' "$CFG" 2>/dev/null | grep -oE 'port:\s*[0-9]+' | grep -oE '[0-9]+' | head -1)"
 PORT="${PORT:-8644}"

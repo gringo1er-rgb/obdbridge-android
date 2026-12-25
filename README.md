@@ -181,3 +181,29 @@ Hermes V2), et le script de route. `tests/ui-settings.py` pilote l'app sur un
 - `Effacer défauts` (mode 04) écrit dans le calculateur : confirmation demandée.
 - L'ELM327 ne supporte pas tous les PID d'un diesel moderne ; la liste affichée
   dépend de ce que le calculateur déclare dans `0100`.
+
+## Trajet public (voiture sur réseau mobile)
+
+La machine d'Hermes est derrière une Livebox, sans port entrant. `hermes/obd-relay-pull.py`
+fait donc le trajet à l'envers : il **vient chercher** les relevés sur le relais public
+puis les injecte dans le webhook local, signé au secret de la route.
+
+```
+voiture --4G--> ingest.php --(cron 2 min)--> localhost:8644/webhooks/obd
+                                                      |
+                                        obd-ingest.py (archive + ne garde que le notable)
+                                                      |
+                                       推送 XMPP / Telegram / … selon le canal configuré
+```
+
+Aucun port ouvert, aucun tunnel, aucun fournisseur ajouté. Le script ne sort **rien**
+tant qu'il n'y a rien de nouveau : posé dans un cron, il est invisible jusqu'à ce qu'il
+serve. À planifier par ce qu'on veut :
+
+```bash
+# crontab -e   (ou l'outil cron de Hermes, en script seul, sans agent)
+*/2 * * * *  HERMES_HOME=$HOME/.hermes python3 $HOME/.hermes/scripts/obd-relay-pull.py
+```
+
+Testé de bout en bout : relevé posté sur le relais public → récupéré → injecté →
+`direct-deliver route=obd target=xmpp`, y compris la détection d'un code inédit.
