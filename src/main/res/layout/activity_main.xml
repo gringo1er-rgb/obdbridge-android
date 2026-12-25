@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/bg"
+            app:titleTextColor="@color/txt"
+            app:title="@string/app_name" />
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Déconnecté"
+            android:textSize="13sp"
+            android:textColor="@color/warn"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:paddingBottom="10dp" />
+
+        <!-- ── Connexion ─────────────────────────────────────── -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/card"
+            android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <Spinner
+                    android:id="@+id/devices"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@color/card_hi"
+                    android:paddingStart="10dp" android:paddingEnd="10dp" />
+
+                <Button
+                    android:id="@+id/btn_scan"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:textAllCaps="false"
+                    android:textColor="@color/accent"
+                    android:text="@string/btn_scanner" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/mac_manual"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:hint="ou adresse MAC — AA:BB:CC:DD:EE:FF"
+                android:inputType="textCapCharacters"
+                android:textSize="13sp"
+                android:textColor="@color/txt"
+                android:textColorHint="@color/txt_dim"
+                android:background="@color/card_hi"
+                android:paddingStart="10dp" android:paddingEnd="10dp"
+                android:importantForAutofill="no" />
+
+            <RadioGroup
+                android:id="@+id/transports"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="6dp">
+
+                <RadioButton android:id="@+id/tr_auto" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="Auto"
+                    android:textColor="@color/txt" android:buttonTint="@color/accent" android:checked="true" />
+                <RadioButton android:id="@+id/tr_classic" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="ELM327 (BT)"
+                    android:textColor="@color/txt" android:layout_marginStart="10dp" />
+                <RadioButton android:id="@+id/tr_ble" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="BLE"
+                    android:textColor="@color/txt" android:layout_marginStart="10dp" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="4dp">
+
+                <Button
+                    android:id="@+id/btn_connect"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/accent"
+                    android:textColor="#04150E"
+                    android:textAllCaps="false"
+                    android:text="@string/btn_connecter" />
+
+                <Button
+                    android:id="@+id/btn_disconnect"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textColor="@color/err"
+                    android:textAllCaps="false"
+                    android:text="@string/btn_deconnecter" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ── Trois indicateurs principaux ──────────────────── -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_margin="12dp"
+            android:background="@color/card"
+            android:padding="16dp"
+            android:baselineAligned="false"
+            android:gravity="bottom">
+
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1.25" android:orientation="vertical">
+                <TextView android:id="@+id/big_value"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="–" android:textSize="46sp" android:textStyle="bold"
+                    android:textColor="@color/accent"
+                    android:includeFontPadding="false" android:singleLine="true" />
+                <TextView android:id="@+id/big_label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Vitesse" android:textSize="12sp" android:textColor="#A8B6C4"
+                    android:singleLine="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/sec_value"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="–" android:textSize="26sp" android:textStyle="bold"
+                    android:textColor="@color/txt" android:singleLine="true" />
+                <TextView android:id="@+id/sec_label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Régime" android:textSize="12sp" android:textColor="#A8B6C4"
+                    android:singleLine="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/thd_value"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="–" android:textSize="26sp" android:textStyle="bold"
+                    android:textColor="@color/txt" android:singleLine="true" />
+                <TextView android:id="@+id/thd_label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Tension" android:textSize="12sp" android:textColor="#A8B6C4"
+                    android:singleLine="true" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ── Grille des autres PID ─────────────────────────── -->
+        <GridLayout
+            android:id="@+id/grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="9dp"
+            android:layout_marginEnd="9dp"
+            android:columnCount="3" />
+
+        <!-- ── Défauts ───────────────────────────────────────── -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical">
+
+            <Button android:id="@+id/btn_diag"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1.35"
+                android:textAllCaps="false" android:textSize="12sp" android:singleLine="true"
+                android:textColor="@color/accent"
+                android:text="Diagnostic complet" />
+
+            <Button android:id="@+id/btn_dtc"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="0.7"
+                android:textAllCaps="false" android:textSize="12sp" android:singleLine="true"
+                android:textColor="@color/txt_dim"
+                android:text="@string/btn_defauts" />
+
+            <Button android:id="@+id/btn_clear"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAllCaps="false" android:textSize="12sp" android:singleLine="true"
+                android:textColor="@color/err"
+                android:text="@string/btn_effacer" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/dtc_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
+            android:textColor="@color/warn" android:textSize="12sp"
+            android:textIsSelectable="true"
+            android:text="" />
+
+        <TextView
+            android:id="@+id/upload_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:textSize="11sp" android:textColor="@color/txt_dim"
+            android:text="Envoi serveur : désactivé" />
+
+        <!-- ── Journal de diagnostic ─────────────────────────── -->
+        <TextView android:id="@+id/log"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#070B10"
+            android:padding="8dp"
+            android:fontFamily="monospace"
+            android:textSize="10sp"
+            android:textColor="@color/log"
+            android:textIsSelectable="true"
+            android:lineSpacingExtra="1dp"
+            android:text="" />
+
+    </LinearLayout>
+</ScrollView>

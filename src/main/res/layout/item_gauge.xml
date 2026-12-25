@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_columnWeight="1"
+    android:orientation="vertical"
+    android:background="@color/card"
+    android:padding="10dp"
+    android:layout_margin="3dp">
+
+    <TextView android:id="@+id/g_value"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="—" android:textSize="19sp" android:textStyle="bold"
+        android:textColor="@color/txt" android:singleLine="true" />
+
+    <TextView android:id="@+id/g_label"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="—" android:textSize="10sp" android:textColor="@color/txt_dim"
+        android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>

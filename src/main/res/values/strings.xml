@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OBD Bridge</string>
+    <string name="ch_bluetooth">Bluetooth</string>
+    <string name="ch_ble">BLE</string>
+    <string name="st_deconnecte">Déconnecté</string>
+    <string name="st_connecte">Connecté</string>
+    <string name="st_connexion">Connexion…</string>
+    <string name="st_initialisation">Initialisation ELM327…</string>
+    <string name="st_aucun_pid">Aucun PID supporté</string>
+    <string name="btn_scanner">Scanner</string>
+    <string name="btn_connecter">Connecter</string>
+    <string name="btn_deconnecter">Déconnecter</string>
+    <string name="btn_defauts">Défauts</string>
+    <string name="btn_effacer">Effacer défauts</string>
+    <string name="lbl_envoi">Envoi serveur</string>
+    <string name="lbl_url">URL du collecteur</string>
+    <string name="lbl_jeton">Jeton</string>
+    <string name="lbl_intervalle">Intervalle (s)</string>
+    <string name="lbl_transport">Transport</string>
+    <string name="menu_settings">Envoi serveur</string>
+    <string name="menu_clear">Vider le journal</string>
+    <string name="notif_ch_name">OBD Bridge</string>
+    <string name="notif_ch_desc">Lecture du calculateur moteur</string>
+</resources>

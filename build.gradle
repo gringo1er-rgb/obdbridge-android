@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+    namespace 'fr.delaguila.obd'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'fr.delaguila.obd'
+        minSdk 26
+        targetSdk 36
+        versionCode 6
+        versionName '1.5'
+
+        def confDir = '/root/.hermes/obd-signing'
+        def tokFile = new File(confDir, 'collector-token')
+        def urlFile = new File(confDir, 'collector-url')
+        buildConfigField 'String', 'COLLECTOR_URL',
+                urlFile.exists() ? '"' + urlFile.text.trim() + '"' : '""'
+        buildConfigField 'String', 'COLLECTOR_TOKEN',
+                tokFile.exists() ? '"' + tokFile.text.trim() + '"' : '""'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packagingOptions { jniLibs { useLegacyPackaging = false } }
+
+    signingConfigs {
+        release {
+            def ksFile = file('/root/.hermes/obd-signing/obd.jks')
+            def pwFile = file('/root/.hermes/obd-signing/password')
+            if (ksFile.exists() && pwFile.exists()) {
+                storeFile ksFile
+                storePassword pwFile.text.trim()
+                keyAlias 'obd'
+                keyPassword pwFile.text.trim()
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+}

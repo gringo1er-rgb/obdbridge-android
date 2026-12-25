@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/card"
+    android:padding="12dp"
+    android:gravity="center_vertical">
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:baselineAligned="false">
+
+        <TextView android:id="@+id/w_speed"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="—" android:textSize="34sp" android:textStyle="bold"
+            android:textColor="@color/accent" android:singleLine="true" />
+
+        <TextView android:id="@+id/w_speed_u"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text=" km/h" android:textSize="13sp"
+            android:textColor="@color/txt_dim"
+            android:layout_gravity="bottom" android:layout_marginBottom="6dp" />
+
+        <TextView android:id="@+id/w_rpm"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="end"
+            android:text="—" android:textSize="20sp"
+            android:textColor="@color/txt" android:singleLine="true" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/w_sub"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="OBD hors ligne" android:textSize="11sp"
+        android:textColor="@color/txt_dim" android:singleLine="true" />
+</LinearLayout>

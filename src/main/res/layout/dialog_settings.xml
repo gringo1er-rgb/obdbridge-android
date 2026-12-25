@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Envoi vers le collecteur" android:textStyle="bold"
+        android:textColor="@color/txt" android:textSize="15sp" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Laisse vide pour n'utiliser l'app que localement. Exemple réseau local : http://192.168.1.201:8742/ingest"
+        android:textSize="11sp" android:textColor="@color/txt_dim" android:layout_marginTop="4dp" />
+
+    <CheckBox android:id="@+id/cb_upload"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Activer l'envoi" android:textColor="@color/txt" android:layout_marginTop="8dp" />
+
+    <EditText android:id="@+id/in_url"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:hint="https://…/ingest" android:inputType="textUri"
+        android:textColor="@color/txt" android:textColorHint="@color/txt_dim"
+        android:textSize="13sp" android:importantForAutofill="no" />
+
+    <EditText android:id="@+id/in_token"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:hint="Jeton partagé" android:inputType="text"
+        android:textColor="@color/txt" android:textColorHint="@color/txt_dim"
+        android:textSize="13sp" android:importantForAutofill="no" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Intervalle d'envoi (secondes)" android:textSize="12sp"
+        android:textColor="@color/txt_dim" android:layout_marginTop="8dp" />
+
+    <SeekBar android:id="@+id/sb_interval"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:min="2" android:max="120" />
+
+    <TextView android:id="@+id/lbl_interval"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="10 s" android:textColor="@color/txt" android:textSize="13sp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="10dp"
+        android:gravity="center_vertical">
+
+        <Button android:id="@+id/btn_test"
+            style="@style/Widget.AppCompat.Button.Borderless"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textAllCaps="false" android:textColor="@color/accent"
+            android:text="Tester l'envoi" />
+
+        <TextView android:id="@+id/test_result"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:textSize="11sp"
+            android:textColor="@color/txt_dim" android:paddingStart="8dp"
+            android:text="Envoie un relevé fictif pour vérifier URL et jeton." />
+    </LinearLayout>
+</LinearLayout>
