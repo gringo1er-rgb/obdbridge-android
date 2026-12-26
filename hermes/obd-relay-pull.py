@@ -33,10 +33,15 @@ STATE = os.path.join(HOME, "obd", "relay-offset.json")
 ARCHIVE = os.path.join(HOME, "obd", "archive")
 
 # --- configuration : tout est surchargeable par l'environnement ---------------
-RELAY_HOST = os.environ.get("OBD_RELAY_HOST", "infomaniak-ro8l0m")
-RELAY_FILE = os.environ.get("OBD_RELAY_FILE", "~/obd-data/obd-$(date -u +%F).jsonl")
+# Relais public : la VM aaPanel derrière https://hermes.del-aguila.eu
+# (avant : l'hébergement Infomaniak, surchargeable via OBD_RELAY_HOST / OBD_RELAY_FILE)
+RELAY_HOST = os.environ.get("OBD_RELAY_HOST", "aapanel")
+RELAY_DIR = os.environ.get("OBD_RELAY_DIR",
+                           "/www/wwwroot/hermes.del-aguila.eu/obd-data")
+RELAY_FILE = os.environ.get("OBD_RELAY_FILE",
+                            RELAY_DIR + "/obd-$(date -u +%F).jsonl")
 RELAY_YESTERDAY = os.environ.get("OBD_RELAY_FILE_YESTERDAY",
-                                 "~/obd-data/obd-$(date -u -d yesterday +%F).jsonl")
+                                 RELAY_DIR + "/obd-$(date -u -d yesterday +%F).jsonl")
 WEBHOOK_URL = os.environ.get("OBD_WEBHOOK_URL", "http://localhost:8644/webhooks/obd")
 ROUTES_FILE = os.path.join(HOME, "webhook_subscriptions.json")
 WEBHOOK_ROUTE = os.environ.get("OBD_WEBHOOK_ROUTE", "obd")

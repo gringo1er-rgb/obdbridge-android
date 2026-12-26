@@ -214,6 +214,25 @@ Hermes V2), et le script de route. `tests/ui-settings.py` pilote l'app sur un
 - L'ELM327 ne supporte pas tous les PID d'un diesel moderne ; la liste affichée
   dépend de ce que le calculateur déclare dans `0100`.
 
+## Emplacement public du collecteur
+
+`https://hermes.del-aguila.eu/obd/ingest.php` — installé par
+`hermes/deploy-public-aapanel.sh` sur la VM aaPanel, exposée en HTTPS par le
+terminal TLS du foyer (certificat Let's Encrypt propre à ce nom).
+
+Hiérarchie volontairement identique à celle de l'ancien relais, parce
+qu'`ingest.php` remonte de trois niveaux depuis sa racine pour trouver son
+dossier de données :
+
+```
+/www/wwwroot/hermes.del-aguila.eu/            <- « home »
+    obd-data/                                 <- hors docroot, vérifié 404
+    sites/outils.del-aguila.eu/obd/           <- docroot : ingest.php, latest.php
+```
+
+Un `ServerAlias` sur l'IP interne couvre le cas où le terminal réécrit l'en-tête
+`Host`. Le vhost ne sert que `/obd/` et désactive l'indexation.
+
 ## Où vit l'historique
 
 **Chez toi, pas chez l'hébergeur.** `obd-relay-pull.py` archive chaque relevé
